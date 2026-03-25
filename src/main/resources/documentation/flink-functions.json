@@ -1,0 +1,460 @@
+[
+  {
+    "name": "count",
+    "signature": "COUNT([DISTINCT] expr) / COUNT(*)",
+    "description": "Returns the count of rows, or the count of non-NULL values of the expression.",
+    "returnType": "BIGINT NOT NULL",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to count. Use * to count all rows.", "optional": false}
+    ],
+    "examples": [
+      "SELECT COUNT(*) FROM orders",
+      "SELECT COUNT(DISTINCT user_id) FROM events"
+    ],
+    "category": "Aggregate",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "sum",
+    "signature": "SUM([ALL | DISTINCT] expression)",
+    "description": "Returns the sum of all values in the expression.",
+    "returnType": "DOUBLE / DECIMAL",
+    "parameters": [
+      {"name": "expression", "type": "NUMERIC", "description": "Numeric expression.", "optional": false}
+    ],
+    "examples": ["SELECT SUM(amount) FROM orders"],
+    "category": "Aggregate",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "avg",
+    "signature": "AVG([ALL | DISTINCT] expression)",
+    "description": "Returns the average of all values in the expression.",
+    "returnType": "DOUBLE",
+    "parameters": [
+      {"name": "expression", "type": "NUMERIC", "description": "Numeric expression.", "optional": false}
+    ],
+    "examples": ["SELECT AVG(latency) FROM requests"],
+    "category": "Aggregate",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "max",
+    "signature": "MAX([ALL | DISTINCT] expression)",
+    "description": "Returns the maximum value.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expression", "type": "ANY", "description": "Expression to maximize.", "optional": false}
+    ],
+    "examples": ["SELECT MAX(event_time) AS latest FROM events"],
+    "category": "Aggregate",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "min",
+    "signature": "MIN([ALL | DISTINCT] expression)",
+    "description": "Returns the minimum value.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expression", "type": "ANY", "description": "Expression to minimize.", "optional": false}
+    ],
+    "examples": ["SELECT MIN(price) FROM products"],
+    "category": "Aggregate",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "listagg",
+    "signature": "LISTAGG(expression [, separator])",
+    "description": "Concatenates string values from the column, with an optional separator.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "expression", "type": "STRING", "description": "String expression.", "optional": false},
+      {"name": "separator", "type": "STRING", "description": "Separator string (default ',').", "optional": true}
+    ],
+    "examples": [
+      "SELECT dept_id, LISTAGG(name, '; ') AS members FROM employees GROUP BY dept_id"
+    ],
+    "category": "Aggregate",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "row_number",
+    "signature": "ROW_NUMBER() OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Assigns a unique sequential integer to each row within a window partition.",
+    "returnType": "BIGINT NOT NULL",
+    "parameters": [],
+    "examples": [
+      "SELECT user_id, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn FROM employees"
+    ],
+    "category": "Window",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "rank",
+    "signature": "RANK() OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns rank with gaps for tied rows.",
+    "returnType": "BIGINT NOT NULL",
+    "parameters": [],
+    "examples": ["SELECT RANK() OVER (ORDER BY score DESC) AS rnk FROM scores"],
+    "category": "Window",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "dense_rank",
+    "signature": "DENSE_RANK() OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns rank without gaps for tied rows.",
+    "returnType": "BIGINT NOT NULL",
+    "parameters": [],
+    "examples": ["SELECT DENSE_RANK() OVER (ORDER BY score DESC) AS dr FROM scores"],
+    "category": "Window",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "lag",
+    "signature": "LAG(expression [, offset [, default]]) OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns value from a previous row. Flink supports this in OVER window aggregation.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expression", "type": "ANY", "description": "Expression to evaluate.", "optional": false},
+      {"name": "offset", "type": "INT", "description": "Rows to look back (default 1).", "optional": true},
+      {"name": "default", "type": "ANY", "description": "Default if out of range.", "optional": true}
+    ],
+    "examples": ["SELECT event_time, LAG(event_time) OVER (PARTITION BY user_id ORDER BY event_time) AS prev_time FROM clicks"],
+    "category": "Window",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "tumble",
+    "signature": "TUMBLE(TABLE tbl, DESCRIPTOR(timecol), size [, offset])",
+    "description": "Defines fixed-size, non-overlapping time windows (tumbling windows). Used as a TVF in Flink 1.13+.",
+    "returnType": "TABLE",
+    "parameters": [
+      {"name": "TABLE tbl", "type": "TABLE", "description": "Input table.", "optional": false},
+      {"name": "DESCRIPTOR(timecol)", "type": "DESCRIPTOR", "description": "Time attribute column.", "optional": false},
+      {"name": "size", "type": "INTERVAL", "description": "Window size, e.g., INTERVAL '10' MINUTE.", "optional": false},
+      {"name": "offset", "type": "INTERVAL", "description": "Optional offset from Unix epoch.", "optional": true}
+    ],
+    "examples": [
+      "SELECT window_start, window_end, COUNT(*) FROM TABLE(TUMBLE(TABLE clicks, DESCRIPTOR(click_time), INTERVAL '10' MINUTE)) GROUP BY window_start, window_end"
+    ],
+    "category": "Window TVF",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "hop",
+    "signature": "HOP(TABLE tbl, DESCRIPTOR(timecol), slide, size [, offset])",
+    "description": "Defines sliding (hopping) time windows that overlap. Each event can belong to multiple windows.",
+    "returnType": "TABLE",
+    "parameters": [
+      {"name": "TABLE tbl", "type": "TABLE", "description": "Input table.", "optional": false},
+      {"name": "DESCRIPTOR(timecol)", "type": "DESCRIPTOR", "description": "Time attribute column.", "optional": false},
+      {"name": "slide", "type": "INTERVAL", "description": "Slide interval.", "optional": false},
+      {"name": "size", "type": "INTERVAL", "description": "Window size.", "optional": false},
+      {"name": "offset", "type": "INTERVAL", "description": "Optional offset.", "optional": true}
+    ],
+    "examples": [
+      "SELECT window_start, window_end, AVG(price) FROM TABLE(HOP(TABLE orders, DESCRIPTOR(order_time), INTERVAL '5' MINUTE, INTERVAL '15' MINUTE)) GROUP BY window_start, window_end"
+    ],
+    "category": "Window TVF",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "cumulate",
+    "signature": "CUMULATE(TABLE tbl, DESCRIPTOR(timecol), step, size [, offset])",
+    "description": "Defines cumulating windows that grow from a fixed start point until reaching the maximum size, then reset.",
+    "returnType": "TABLE",
+    "parameters": [
+      {"name": "TABLE tbl", "type": "TABLE", "description": "Input table.", "optional": false},
+      {"name": "DESCRIPTOR(timecol)", "type": "DESCRIPTOR", "description": "Time attribute column.", "optional": false},
+      {"name": "step", "type": "INTERVAL", "description": "Step to increase window size.", "optional": false},
+      {"name": "size", "type": "INTERVAL", "description": "Maximum window size.", "optional": false},
+      {"name": "offset", "type": "INTERVAL", "description": "Optional offset.", "optional": true}
+    ],
+    "examples": [
+      "SELECT window_start, window_end, SUM(revenue) FROM TABLE(CUMULATE(TABLE sales, DESCRIPTOR(sale_time), INTERVAL '1' HOUR, INTERVAL '1' DAY)) GROUP BY window_start, window_end"
+    ],
+    "category": "Window TVF",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "session",
+    "signature": "SESSION(TABLE tbl, DESCRIPTOR(timecol), gap [, partition])",
+    "description": "Defines session windows that close when no events arrive for the specified gap duration. Flink 1.16+.",
+    "returnType": "TABLE",
+    "parameters": [
+      {"name": "TABLE tbl", "type": "TABLE", "description": "Input table.", "optional": false},
+      {"name": "DESCRIPTOR(timecol)", "type": "DESCRIPTOR", "description": "Time attribute column.", "optional": false},
+      {"name": "gap", "type": "INTERVAL", "description": "Session gap duration.", "optional": false},
+      {"name": "partition", "type": "DESCRIPTOR", "description": "Optional partition column.", "optional": true}
+    ],
+    "examples": [
+      "SELECT window_start, window_end, user_id, COUNT(*) FROM TABLE(SESSION(TABLE clicks, DESCRIPTOR(click_time), INTERVAL '30' MINUTE, DESCRIPTOR(user_id))) GROUP BY window_start, window_end, user_id"
+    ],
+    "category": "Window TVF",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "proctime",
+    "signature": "PROCTIME()",
+    "description": "Returns the processing time attribute. Used in CREATE TABLE to define a processing time column.",
+    "returnType": "TIMESTAMP_LTZ(3) NOT NULL",
+    "parameters": [],
+    "examples": [
+      "CREATE TABLE orders (\n  id BIGINT,\n  proc_time AS PROCTIME()\n) WITH (...)"
+    ],
+    "category": "Time Attribute",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "current_watermark",
+    "signature": "CURRENT_WATERMARK(rowtime_attr)",
+    "description": "Returns the current watermark for a given rowtime attribute column.",
+    "returnType": "TIMESTAMP_LTZ(3)",
+    "parameters": [
+      {"name": "rowtime_attr", "type": "TIMESTAMP", "description": "Event time column.", "optional": false}
+    ],
+    "examples": ["SELECT CURRENT_WATERMARK(event_time) FROM source_table LIMIT 1"],
+    "category": "Time Attribute",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "now",
+    "signature": "NOW()",
+    "description": "Returns the current SQL timestamp in local timezone at query start time.",
+    "returnType": "TIMESTAMP WITH LOCAL TIME ZONE",
+    "parameters": [],
+    "examples": ["SELECT NOW() AS current_time"],
+    "category": "DateTime",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "current_timestamp",
+    "signature": "CURRENT_TIMESTAMP",
+    "description": "Returns the current date and time at query execution start. Returns TIMESTAMP WITH LOCAL TIME ZONE.",
+    "returnType": "TIMESTAMP WITH LOCAL TIME ZONE",
+    "parameters": [],
+    "examples": ["SELECT CURRENT_TIMESTAMP AS ts"],
+    "category": "DateTime",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "current_date",
+    "signature": "CURRENT_DATE",
+    "description": "Returns the current date in the session timezone.",
+    "returnType": "DATE",
+    "parameters": [],
+    "examples": ["SELECT CURRENT_DATE AS today"],
+    "category": "DateTime",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "date_format",
+    "signature": "DATE_FORMAT(timestamp, string)",
+    "description": "Converts a timestamp to a string using the given pattern (Java SimpleDateFormat).",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "timestamp", "type": "TIMESTAMP", "description": "Timestamp to format.", "optional": false},
+      {"name": "string", "type": "VARCHAR", "description": "Format pattern.", "optional": false}
+    ],
+    "examples": ["SELECT DATE_FORMAT(event_time, 'yyyy-MM-dd') AS dt FROM events"],
+    "category": "DateTime",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "to_timestamp",
+    "signature": "TO_TIMESTAMP(string [, format])",
+    "description": "Converts a string to a TIMESTAMP. Default format is 'yyyy-MM-dd HH:mm:ss'.",
+    "returnType": "TIMESTAMP(3)",
+    "parameters": [
+      {"name": "string", "type": "VARCHAR", "description": "String to convert.", "optional": false},
+      {"name": "format", "type": "VARCHAR", "description": "Format pattern.", "optional": true}
+    ],
+    "examples": ["SELECT TO_TIMESTAMP('2024-01-01 10:00:00') AS ts"],
+    "category": "DateTime",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "timestampdiff",
+    "signature": "TIMESTAMPDIFF(timepointunit, timepoint1, timepoint2)",
+    "description": "Returns the (signed) number of timepointunit between timepoint1 and timepoint2.",
+    "returnType": "INT",
+    "parameters": [
+      {"name": "timepointunit", "type": "SYMBOL", "description": "Unit: SECOND, MINUTE, HOUR, DAY, MONTH, YEAR.", "optional": false},
+      {"name": "timepoint1", "type": "DATE/TIMESTAMP", "description": "Start time.", "optional": false},
+      {"name": "timepoint2", "type": "DATE/TIMESTAMP", "description": "End time.", "optional": false}
+    ],
+    "examples": [
+      "SELECT TIMESTAMPDIFF(DAY, start_time, end_time) AS duration_days FROM jobs"
+    ],
+    "category": "DateTime",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "concat",
+    "signature": "CONCAT(string1, string2, ...)",
+    "description": "Returns the concatenation of strings. Returns NULL if any argument is NULL.",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "string1, string2, ...", "type": "VARCHAR", "description": "Strings to concatenate.", "optional": false}
+    ],
+    "examples": ["SELECT CONCAT(first_name, ' ', last_name) FROM users"],
+    "category": "String",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "concat_ws",
+    "signature": "CONCAT_WS(separator, string1, string2, ...)",
+    "description": "Returns the concatenation of strings with a separator, skipping NULLs.",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "separator", "type": "VARCHAR", "description": "Separator string.", "optional": false},
+      {"name": "string1, string2, ...", "type": "VARCHAR", "description": "Strings to join.", "optional": false}
+    ],
+    "examples": ["SELECT CONCAT_WS('/', year, month, day) AS path FROM parts"],
+    "category": "String",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "regexp_replace",
+    "signature": "REGEXP_REPLACE(str, regexp, replacement)",
+    "description": "Returns a string with all matching substrings replaced by replacement.",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "str", "type": "VARCHAR", "description": "Input string.", "optional": false},
+      {"name": "regexp", "type": "VARCHAR", "description": "Regular expression.", "optional": false},
+      {"name": "replacement", "type": "VARCHAR", "description": "Replacement string.", "optional": false}
+    ],
+    "examples": ["SELECT REGEXP_REPLACE(phone, '[^0-9]', '') FROM contacts"],
+    "category": "String",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "regexp_extract",
+    "signature": "REGEXP_EXTRACT(str, regexp [, extractIndex])",
+    "description": "Extracts a substring from str that matches regexp and corresponds to extractIndex group.",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "str", "type": "VARCHAR", "description": "Input string.", "optional": false},
+      {"name": "regexp", "type": "VARCHAR", "description": "Regular expression.", "optional": false},
+      {"name": "extractIndex", "type": "INT", "description": "Group index (default 1).", "optional": true}
+    ],
+    "examples": ["SELECT REGEXP_EXTRACT(url, '/user/([0-9]+)', 1) AS user_id FROM logs"],
+    "category": "String",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "substr",
+    "signature": "SUBSTR(string, integer1 [, integer2])",
+    "description": "Returns a substring starting at integer1 position. Optional integer2 limits length.",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "string", "type": "VARCHAR", "description": "Input string.", "optional": false},
+      {"name": "integer1", "type": "INT", "description": "Start position (1-indexed).", "optional": false},
+      {"name": "integer2", "type": "INT", "description": "Length of substring.", "optional": true}
+    ],
+    "examples": ["SELECT SUBSTR(name, 1, 3) AS short_name FROM users"],
+    "category": "String",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "coalesce",
+    "signature": "COALESCE(value1, value2, ...)",
+    "description": "Returns the first non-NULL value in the list.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "value1, value2, ...", "type": "ANY", "description": "Values to evaluate.", "optional": false}
+    ],
+    "examples": ["SELECT COALESCE(ship_date, order_date) FROM orders"],
+    "category": "Conditional",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "nullif",
+    "signature": "NULLIF(value, value)",
+    "description": "Returns NULL if both values are equal; otherwise returns the first value.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "value", "type": "ANY", "description": "First value.", "optional": false},
+      {"name": "value", "type": "ANY", "description": "Comparison value.", "optional": false}
+    ],
+    "examples": ["SELECT NULLIF(divisor, 0) AS safe_divisor FROM data"],
+    "category": "Conditional",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "cast",
+    "signature": "CAST(value AS type)",
+    "description": "Converts value to the target type. Throws exception if conversion fails. Use TRY_CAST for safe conversion.",
+    "returnType": "SPECIFIED TYPE",
+    "parameters": [
+      {"name": "value", "type": "ANY", "description": "Value to convert.", "optional": false},
+      {"name": "type", "type": "TYPE", "description": "Target Flink SQL type.", "optional": false}
+    ],
+    "examples": [
+      "SELECT CAST(amount AS DECIMAL(10, 2)) FROM orders",
+      "SELECT CAST(event_time AS VARCHAR) FROM events"
+    ],
+    "category": "Type Conversion",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "try_cast",
+    "signature": "TRY_CAST(value AS type)",
+    "description": "Like CAST but returns NULL instead of throwing an exception when conversion fails. Flink 1.15+.",
+    "returnType": "SPECIFIED TYPE (nullable)",
+    "parameters": [
+      {"name": "value", "type": "ANY", "description": "Value to convert.", "optional": false},
+      {"name": "type", "type": "TYPE", "description": "Target Flink SQL type.", "optional": false}
+    ],
+    "examples": [
+      "SELECT TRY_CAST(str_amount AS DECIMAL(10,2)) AS amount FROM raw_data"
+    ],
+    "category": "Type Conversion",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "json_value",
+    "signature": "JSON_VALUE(jsonValue, path [RETURNING type] [on_empty] [on_error])",
+    "description": "Extracts a scalar value from a JSON string at the given JSONPath. Flink 1.15+.",
+    "returnType": "VARCHAR / SPECIFIED TYPE",
+    "parameters": [
+      {"name": "jsonValue", "type": "VARCHAR", "description": "JSON string.", "optional": false},
+      {"name": "path", "type": "VARCHAR", "description": "JSONPath expression.", "optional": false}
+    ],
+    "examples": [
+      "SELECT JSON_VALUE(payload, '$.user.id' RETURNING BIGINT) AS user_id FROM events"
+    ],
+    "category": "JSON",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "json_query",
+    "signature": "JSON_QUERY(jsonValue, path [RETURNING type] [WRAPPER] [on_empty] [on_error])",
+    "description": "Extracts a JSON object or array (non-scalar) from a JSON string. Flink 1.15+.",
+    "returnType": "VARCHAR",
+    "parameters": [
+      {"name": "jsonValue", "type": "VARCHAR", "description": "JSON string.", "optional": false},
+      {"name": "path", "type": "VARCHAR", "description": "JSONPath expression.", "optional": false}
+    ],
+    "examples": [
+      "SELECT JSON_QUERY(data, '$.items') AS items_json FROM orders"
+    ],
+    "category": "JSON",
+    "dialects": ["FlinkSQL"]
+  },
+  {
+    "name": "json_exists",
+    "signature": "JSON_EXISTS(jsonValue, path [on_error])",
+    "description": "Returns TRUE if the path expression matches at least one value in the JSON. Flink 1.15+.",
+    "returnType": "BOOLEAN",
+    "parameters": [
+      {"name": "jsonValue", "type": "VARCHAR", "description": "JSON string.", "optional": false},
+      {"name": "path", "type": "VARCHAR", "description": "JSONPath expression.", "optional": false}
+    ],
+    "examples": [
+      "SELECT * FROM events WHERE JSON_EXISTS(payload, '$.metadata.error')"
+    ],
+    "category": "JSON",
+    "dialects": ["FlinkSQL"]
+  }
+]

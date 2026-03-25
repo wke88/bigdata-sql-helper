@@ -1,0 +1,294 @@
+<idea-plugin>
+    <id>com.github.bigdatasql.helper</id>
+    <name>BigData SQL Helper</name>
+    <version>1.0.0</version>
+    <vendor url="https://github.com/bigdatasql">BigData SQL Helper</vendor>
+    <description><![CDATA[
+        <p>A powerful IntelliJ IDEA plugin for big data SQL development.</p>
+        <p>Supports <b>Hive SQL</b>, <b>Spark SQL</b>, and <b>Flink SQL</b> with:</p>
+        <ul>
+            <li>Syntax highlighting</li>
+            <li>Real-time syntax validation</li>
+            <li>Smart code completion (keywords, functions, tables, columns)</li>
+            <li>Code formatting (Ctrl+Alt+L)</li>
+            <li>Find usages &amp; rename refactoring</li>
+            <li>Function documentation on hover</li>
+            <li>Semantic inspections (missing GROUP BY, cartesian products, etc.)</li>
+            <li>SQL structure navigation (Outline view)</li>
+            <li>Code folding for CTEs and subqueries</li>
+            <li>Execution plan visualization with optimization suggestions</li>
+            <li>Local JSON schema for table/column completion</li>
+        </ul>
+    ]]></description>
+
+    <idea-version since-build="241" until-build="251.*"/>
+    <depends>com.intellij.modules.platform</depends>
+
+    <resource-bundle>messages.BigDataSqlBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+
+        <!-- ========== File Types ========== -->
+        <fileType name="HiveSQL"
+                  implementationClass="com.github.bigdatasql.dialect.hive.HiveSqlFileType"
+                  fieldName="INSTANCE"
+                  language="HiveSQL"
+                  extensions="hql;hive"/>
+        <fileType name="SparkSQL"
+                  implementationClass="com.github.bigdatasql.dialect.spark.SparkSqlFileType"
+                  fieldName="INSTANCE"
+                  language="SparkSQL"
+                  extensions="spark.sql;ssql"/>
+        <fileType name="FlinkSQL"
+                  implementationClass="com.github.bigdatasql.dialect.flink.FlinkSqlFileType"
+                  fieldName="INSTANCE"
+                  language="FlinkSQL"
+                  extensions="flink.sql;fsql"/>
+
+        <!-- ========== Parser Definitions ========== -->
+        <lang.parserDefinition language="HiveSQL"
+                               implementationClass="com.github.bigdatasql.dialect.hive.HiveSqlParserDefinition"/>
+        <lang.parserDefinition language="SparkSQL"
+                               implementationClass="com.github.bigdatasql.dialect.spark.SparkSqlParserDefinition"/>
+        <lang.parserDefinition language="FlinkSQL"
+                               implementationClass="com.github.bigdatasql.dialect.flink.FlinkSqlParserDefinition"/>
+
+        <!-- ========== Syntax Highlighting ========== -->
+        <lang.syntaxHighlighterFactory language="HiveSQL"
+                                       implementationClass="com.github.bigdatasql.highlight.BigDataSqlSyntaxHighlighterFactory"/>
+        <lang.syntaxHighlighterFactory language="SparkSQL"
+                                       implementationClass="com.github.bigdatasql.highlight.BigDataSqlSyntaxHighlighterFactory"/>
+        <lang.syntaxHighlighterFactory language="FlinkSQL"
+                                       implementationClass="com.github.bigdatasql.highlight.BigDataSqlSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="com.github.bigdatasql.highlight.BigDataSqlColorSettingsPage"/>
+
+        <!-- ========== Annotators (Syntax Errors) ========== -->
+        <externalAnnotator language="HiveSQL"
+                           implementationClass="com.github.bigdatasql.annotator.BigDataSqlExternalAnnotator"/>
+        <externalAnnotator language="SparkSQL"
+                           implementationClass="com.github.bigdatasql.annotator.BigDataSqlExternalAnnotator"/>
+        <externalAnnotator language="FlinkSQL"
+                           implementationClass="com.github.bigdatasql.annotator.BigDataSqlExternalAnnotator"/>
+
+        <!-- ========== Code Completion ========== -->
+        <completion.contributor language="HiveSQL"
+                                order="first"
+                                implementationClass="com.github.bigdatasql.completion.BigDataSqlCompletionContributor"/>
+        <completion.contributor language="SparkSQL"
+                                order="first"
+                                implementationClass="com.github.bigdatasql.completion.BigDataSqlCompletionContributor"/>
+        <completion.contributor language="FlinkSQL"
+                                order="first"
+                                implementationClass="com.github.bigdatasql.completion.BigDataSqlCompletionContributor"/>
+
+        <!-- ========== Formatter ========== -->
+        <lang.formatter language="HiveSQL"
+                        implementationClass="com.github.bigdatasql.formatter.BigDataSqlFormattingModelBuilder"/>
+        <lang.formatter language="SparkSQL"
+                        implementationClass="com.github.bigdatasql.formatter.BigDataSqlFormattingModelBuilder"/>
+        <lang.formatter language="FlinkSQL"
+                        implementationClass="com.github.bigdatasql.formatter.BigDataSqlFormattingModelBuilder"/>
+        <codeStyleSettingsProvider
+                implementation="com.github.bigdatasql.formatter.BigDataSqlCodeStyleSettingsProvider"/>
+        <langCodeStyleSettingsProvider
+                implementation="com.github.bigdatasql.formatter.BigDataSqlLanguageCodeStyleSettingsProvider"/>
+
+        <!-- ========== References (Find Usages + Rename) ========== -->
+        <psi.referenceContributor language="HiveSQL"
+                                  implementation="com.github.bigdatasql.reference.BigDataSqlReferenceContributor"/>
+        <psi.referenceContributor language="SparkSQL"
+                                  implementation="com.github.bigdatasql.reference.BigDataSqlReferenceContributor"/>
+        <psi.referenceContributor language="FlinkSQL"
+                                  implementation="com.github.bigdatasql.reference.BigDataSqlReferenceContributor"/>
+        <lang.findUsagesProvider language="HiveSQL"
+                                 implementationClass="com.github.bigdatasql.reference.BigDataSqlFindUsagesProvider"/>
+        <lang.findUsagesProvider language="SparkSQL"
+                                 implementationClass="com.github.bigdatasql.reference.BigDataSqlFindUsagesProvider"/>
+        <lang.findUsagesProvider language="FlinkSQL"
+                                 implementationClass="com.github.bigdatasql.reference.BigDataSqlFindUsagesProvider"/>
+        <renameHandler implementation="com.github.bigdatasql.reference.BigDataSqlRenameHandler"/>
+
+        <!-- ========== Documentation (Hover) ========== -->
+        <lang.documentationProvider language="HiveSQL"
+                                    implementationClass="com.github.bigdatasql.documentation.BigDataSqlDocumentationProvider"/>
+        <lang.documentationProvider language="SparkSQL"
+                                    implementationClass="com.github.bigdatasql.documentation.BigDataSqlDocumentationProvider"/>
+        <lang.documentationProvider language="FlinkSQL"
+                                    implementationClass="com.github.bigdatasql.documentation.BigDataSqlDocumentationProvider"/>
+
+        <!-- ========== Inspections (Semantic) ========== -->
+        <localInspection language="HiveSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.missing.groupby.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.MissingGroupByInspection"/>
+        <localInspection language="SparkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.missing.groupby.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.MissingGroupByInspection"/>
+        <localInspection language="FlinkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.missing.groupby.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.MissingGroupByInspection"/>
+        <localInspection language="HiveSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.select.star.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.SelectStarInspection"/>
+        <localInspection language="SparkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.select.star.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.SelectStarInspection"/>
+        <localInspection language="FlinkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.select.star.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.SelectStarInspection"/>
+        <localInspection language="HiveSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.cartesian.product.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.github.bigdatasql.inspection.CartesianProductInspection"/>
+        <localInspection language="SparkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.cartesian.product.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.github.bigdatasql.inspection.CartesianProductInspection"/>
+        <localInspection language="FlinkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.cartesian.product.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.github.bigdatasql.inspection.CartesianProductInspection"/>
+
+        <!-- UndefinedColumn inspection — only runs when schema is loaded -->
+        <localInspection language="HiveSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.undefined.column.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="false"
+                         level="WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.UndefinedColumnInspection"/>
+        <localInspection language="SparkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.undefined.column.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="false"
+                         level="WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.UndefinedColumnInspection"/>
+        <localInspection language="FlinkSQL"
+                         bundle="messages.BigDataSqlBundle"
+                         key="inspection.undefined.column.name"
+                         groupKey="inspection.group.name"
+                         enabledByDefault="false"
+                         level="WARNING"
+                         implementationClass="com.github.bigdatasql.inspection.UndefinedColumnInspection"/>
+
+        <!-- ========== Structure View ========== -->
+        <lang.psiStructureViewFactory language="HiveSQL"
+                                      implementationClass="com.github.bigdatasql.structure.BigDataSqlStructureViewFactory"/>
+        <lang.psiStructureViewFactory language="SparkSQL"
+                                      implementationClass="com.github.bigdatasql.structure.BigDataSqlStructureViewFactory"/>
+        <lang.psiStructureViewFactory language="FlinkSQL"
+                                      implementationClass="com.github.bigdatasql.structure.BigDataSqlStructureViewFactory"/>
+
+        <!-- ========== Folding ========== -->
+        <lang.foldingBuilder language="HiveSQL"
+                             implementationClass="com.github.bigdatasql.folding.BigDataSqlFoldingBuilder"/>
+        <lang.foldingBuilder language="SparkSQL"
+                             implementationClass="com.github.bigdatasql.folding.BigDataSqlFoldingBuilder"/>
+        <lang.foldingBuilder language="FlinkSQL"
+                             implementationClass="com.github.bigdatasql.folding.BigDataSqlFoldingBuilder"/>
+
+        <!-- ========== Bracket Matching ========== -->
+        <lang.bracketMatcher language="HiveSQL"
+                             implementationClass="com.github.bigdatasql.highlight.BigDataSqlBracketMatcher"/>
+        <lang.bracketMatcher language="SparkSQL"
+                             implementationClass="com.github.bigdatasql.highlight.BigDataSqlBracketMatcher"/>
+        <lang.bracketMatcher language="FlinkSQL"
+                             implementationClass="com.github.bigdatasql.highlight.BigDataSqlBracketMatcher"/>
+
+        <!-- ========== Commenter ========== -->
+        <lang.commenter language="HiveSQL"
+                        implementationClass="com.github.bigdatasql.highlight.BigDataSqlCommenter"/>
+        <lang.commenter language="SparkSQL"
+                        implementationClass="com.github.bigdatasql.highlight.BigDataSqlCommenter"/>
+        <lang.commenter language="FlinkSQL"
+                        implementationClass="com.github.bigdatasql.highlight.BigDataSqlCommenter"/>
+
+        <!-- ========== Execution Plan Tool Window ========== -->
+        <toolWindow id="BigData Execution Plan"
+                    anchor="bottom"
+                    secondary="false"
+                    icon="com.github.bigdatasql.BigDataSqlIcons.TOOL_WINDOW"
+                    factoryClass="com.github.bigdatasql.visualize.ExplainPlanToolWindowFactory"/>
+
+        <!-- ========== Project Services ========== -->
+        <projectService
+                serviceImplementation="com.github.bigdatasql.metadata.MetadataService"/>
+        <projectService
+                serviceImplementation="com.github.bigdatasql.settings.BigDataSqlSettings"/>
+
+        <!-- ========== Settings ========== -->
+        <projectConfigurable
+                parentId="tools"
+                instance="com.github.bigdatasql.settings.BigDataSqlConfigurable"
+                id="com.github.bigdatasql.settings"
+                displayName="BigData SQL Helper"/>
+
+        <!-- ========== Notifications ========== -->
+        <notificationGroup id="BigData SQL Helper"
+                           displayType="BALLOON"/>
+
+    </extensions>
+
+    <actions>
+        <group id="BigDataSql.EditorActions" text="BigData SQL" popup="true">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </group>
+
+        <action id="BigDataSql.ShowExplainPlan"
+                class="com.github.bigdatasql.actions.ShowExplainPlanAction"
+                text="Show Execution Plan"
+                description="Parse and visualize the execution plan from EXPLAIN output">
+            <add-to-group group-id="BigDataSql.EditorActions"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift E"/>
+        </action>
+
+        <action id="BigDataSql.ReloadSchema"
+                class="com.github.bigdatasql.actions.ReloadSchemaAction"
+                text="Reload Schema"
+                description="Reload table/column metadata from bigdata-schema.json">
+            <add-to-group group-id="BigDataSql.EditorActions"/>
+        </action>
+
+        <action id="BigDataSql.FormatSql"
+                class="com.github.bigdatasql.actions.FormatSqlAction"
+                text="Format SQL"
+                description="Format the current SQL file">
+            <add-to-group group-id="BigDataSql.EditorActions"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt L"/>
+        </action>
+    </actions>
+
+</idea-plugin>

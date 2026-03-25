@@ -1,0 +1,312 @@
+{
+  "databases": [
+    {
+      "name": "ods",
+      "tables": [
+        {
+          "name": "ods_order_info",
+          "database": "ods",
+          "comment": "订单主表（原始层）",
+          "columns": [
+            {"name": "order_id",      "type": "BIGINT",    "comment": "订单ID，主键",        "nullable": false},
+            {"name": "user_id",       "type": "BIGINT",    "comment": "下单用户ID",           "nullable": false},
+            {"name": "order_status",  "type": "STRING",    "comment": "订单状态：CREATED/PAID/SHIPPED/DONE/CANCELLED", "nullable": true},
+            {"name": "total_amount",  "type": "DECIMAL(12,2)", "comment": "订单总金额（元）", "nullable": true},
+            {"name": "payment_way",   "type": "STRING",    "comment": "支付方式：ALIPAY/WECHAT/CASH", "nullable": true},
+            {"name": "out_trade_no",  "type": "STRING",    "comment": "对外交易流水号",       "nullable": true},
+            {"name": "create_time",   "type": "STRING",    "comment": "订单创建时间",          "nullable": true},
+            {"name": "operate_time",  "type": "STRING",    "comment": "操作时间（最近更新）",  "nullable": true},
+            {"name": "expire_time",   "type": "STRING",    "comment": "订单过期时间",          "nullable": true},
+            {"name": "dt",            "type": "STRING",    "comment": "数据日期分区 yyyy-MM-dd", "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "ods_order_detail",
+          "database": "ods",
+          "comment": "订单明细表（原始层）",
+          "columns": [
+            {"name": "id",            "type": "BIGINT",    "comment": "明细ID",               "nullable": false},
+            {"name": "order_id",      "type": "BIGINT",    "comment": "关联订单ID",            "nullable": false},
+            {"name": "sku_id",        "type": "BIGINT",    "comment": "商品SKU ID",            "nullable": false},
+            {"name": "sku_name",      "type": "STRING",    "comment": "商品名称（快照）",      "nullable": true},
+            {"name": "sku_num",       "type": "INT",       "comment": "购买数量",              "nullable": true},
+            {"name": "order_price",   "type": "DECIMAL(12,2)", "comment": "下单时单价（元）",  "nullable": true},
+            {"name": "create_time",   "type": "STRING",    "comment": "创建时间",              "nullable": true},
+            {"name": "dt",            "type": "STRING",    "comment": "数据日期分区",          "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "ods_user_info",
+          "database": "ods",
+          "comment": "用户信息表（原始层）",
+          "columns": [
+            {"name": "id",            "type": "BIGINT",    "comment": "用户ID",               "nullable": false},
+            {"name": "login_name",    "type": "STRING",    "comment": "登录名",               "nullable": true},
+            {"name": "nick_name",     "type": "STRING",    "comment": "昵称",                 "nullable": true},
+            {"name": "name",          "type": "STRING",    "comment": "真实姓名",             "nullable": true},
+            {"name": "phone_num",     "type": "STRING",    "comment": "手机号（脱敏）",       "nullable": true},
+            {"name": "email",         "type": "STRING",    "comment": "邮箱",                 "nullable": true},
+            {"name": "user_level",    "type": "STRING",    "comment": "用户等级：1普通/2银牌/3金牌/4钻石", "nullable": true},
+            {"name": "birthday",      "type": "STRING",    "comment": "生日",                 "nullable": true},
+            {"name": "gender",        "type": "STRING",    "comment": "性别：M男/F女",        "nullable": true},
+            {"name": "create_time",   "type": "STRING",    "comment": "注册时间",             "nullable": true},
+            {"name": "operate_time",  "type": "STRING",    "comment": "最近修改时间",         "nullable": true},
+            {"name": "dt",            "type": "STRING",    "comment": "数据日期分区",         "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "ods_sku_info",
+          "database": "ods",
+          "comment": "商品SKU表（原始层）",
+          "columns": [
+            {"name": "id",            "type": "BIGINT",    "comment": "SKU ID",               "nullable": false},
+            {"name": "spu_id",        "type": "BIGINT",    "comment": "归属 SPU ID",          "nullable": true},
+            {"name": "price",         "type": "DECIMAL(12,2)", "comment": "售价（元）",       "nullable": true},
+            {"name": "sku_name",      "type": "STRING",    "comment": "SKU 名称",             "nullable": true},
+            {"name": "sku_desc",      "type": "STRING",    "comment": "SKU 描述",             "nullable": true},
+            {"name": "weight",        "type": "DECIMAL(8,2)", "comment": "重量（kg）",        "nullable": true},
+            {"name": "tm_id",         "type": "BIGINT",    "comment": "品牌ID",               "nullable": true},
+            {"name": "category3_id",  "type": "BIGINT",    "comment": "三级分类ID",           "nullable": true},
+            {"name": "create_time",   "type": "STRING",    "comment": "创建时间",             "nullable": true},
+            {"name": "dt",            "type": "STRING",    "comment": "数据日期分区",         "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "ods_log",
+          "database": "ods",
+          "comment": "用户行为日志表（原始层）",
+          "columns": [
+            {"name": "area",          "type": "STRING",    "comment": "地区",                 "nullable": true},
+            {"name": "uid",           "type": "STRING",    "comment": "用户ID（埋点）",       "nullable": true},
+            {"name": "os",            "type": "STRING",    "comment": "操作系统",             "nullable": true},
+            {"name": "channel",       "type": "STRING",    "comment": "渠道：app/web/mini",   "nullable": true},
+            {"name": "is_new",        "type": "STRING",    "comment": "是否新用户：1新/0老",  "nullable": true},
+            {"name": "model",         "type": "STRING",    "comment": "设备型号",             "nullable": true},
+            {"name": "mid_id",        "type": "STRING",    "comment": "设备 ID",              "nullable": true},
+            {"name": "version_code",  "type": "STRING",    "comment": "APP 版本号",           "nullable": true},
+            {"name": "page",          "type": "STRING",    "comment": "页面 JSON 信息",       "nullable": true},
+            {"name": "actions",       "type": "STRING",    "comment": "行为 JSON 数组",       "nullable": true},
+            {"name": "displays",      "type": "STRING",    "comment": "曝光 JSON 数组",       "nullable": true},
+            {"name": "start",         "type": "STRING",    "comment": "启动 JSON 信息",       "nullable": true},
+            {"name": "err",           "type": "STRING",    "comment": "错误 JSON 信息",       "nullable": true},
+            {"name": "ts",            "type": "BIGINT",    "comment": "客户端时间戳（毫秒）", "nullable": true},
+            {"name": "dt",            "type": "STRING",    "comment": "数据日期分区",         "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        }
+      ]
+    },
+    {
+      "name": "dwd",
+      "tables": [
+        {
+          "name": "dwd_trade_order_detail_inc",
+          "database": "dwd",
+          "comment": "交易域订单明细事实表（增量）",
+          "columns": [
+            {"name": "id",                  "type": "STRING",    "comment": "订单明细ID",          "nullable": false},
+            {"name": "order_id",            "type": "STRING",    "comment": "订单ID",              "nullable": false},
+            {"name": "user_id",             "type": "STRING",    "comment": "用户ID",              "nullable": false},
+            {"name": "sku_id",              "type": "STRING",    "comment": "SKU ID",              "nullable": false},
+            {"name": "province_id",         "type": "STRING",    "comment": "省份ID",              "nullable": true},
+            {"name": "activity_id",         "type": "STRING",    "comment": "活动ID",              "nullable": true},
+            {"name": "activity_rule_id",    "type": "STRING",    "comment": "活动规则ID",          "nullable": true},
+            {"name": "coupon_id",           "type": "STRING",    "comment": "优惠券ID",            "nullable": true},
+            {"name": "date_id",             "type": "STRING",    "comment": "下单日期",            "nullable": false},
+            {"name": "create_time",         "type": "STRING",    "comment": "下单时间",            "nullable": true},
+            {"name": "sku_num",             "type": "BIGINT",    "comment": "购买数量",            "nullable": true},
+            {"name": "split_original_amount","type": "DECIMAL(16,2)", "comment": "商品原始金额",   "nullable": true},
+            {"name": "split_activity_amount","type": "DECIMAL(16,2)", "comment": "活动优惠金额",   "nullable": true},
+            {"name": "split_coupon_amount", "type": "DECIMAL(16,2)", "comment": "优惠券优惠金额",  "nullable": true},
+            {"name": "split_total_amount",  "type": "DECIMAL(16,2)", "comment": "最终金额",        "nullable": true},
+            {"name": "dt",                  "type": "STRING",    "comment": "数据日期分区",        "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "dwd_traffic_page_view_inc",
+          "database": "dwd",
+          "comment": "流量域页面浏览事实表（增量）",
+          "columns": [
+            {"name": "province_id",   "type": "STRING",    "comment": "省份ID",               "nullable": true},
+            {"name": "brand",         "type": "STRING",    "comment": "手机品牌",             "nullable": true},
+            {"name": "channel",       "type": "STRING",    "comment": "渠道",                 "nullable": true},
+            {"name": "is_new",        "type": "STRING",    "comment": "是否新访客",           "nullable": true},
+            {"name": "model",         "type": "STRING",    "comment": "手机型号",             "nullable": true},
+            {"name": "mid_id",        "type": "STRING",    "comment": "设备ID",               "nullable": true},
+            {"name": "operate_system","type": "STRING",    "comment": "操作系统",             "nullable": true},
+            {"name": "session_id",    "type": "STRING",    "comment": "会话ID",               "nullable": true},
+            {"name": "user_id",       "type": "STRING",    "comment": "用户ID",               "nullable": true},
+            {"name": "version_code",  "type": "STRING",    "comment": "版本号",               "nullable": true},
+            {"name": "page_item",     "type": "STRING",    "comment": "页面对象",             "nullable": true},
+            {"name": "page_item_type","type": "STRING",    "comment": "页面对象类型",         "nullable": true},
+            {"name": "last_page_id",  "type": "STRING",    "comment": "上一页ID",             "nullable": true},
+            {"name": "page_id",       "type": "STRING",    "comment": "页面ID",               "nullable": true},
+            {"name": "from_pos_id",   "type": "STRING",    "comment": "来源位置ID",           "nullable": true},
+            {"name": "refer_id",      "type": "STRING",    "comment": "推荐位ID",             "nullable": true},
+            {"name": "date_id",       "type": "STRING",    "comment": "访问日期",             "nullable": false},
+            {"name": "view_time",     "type": "STRING",    "comment": "访问时间",             "nullable": true},
+            {"name": "session_page_no","type": "BIGINT",   "comment": "会话内页面序号",       "nullable": true},
+            {"name": "during_time",   "type": "BIGINT",    "comment": "页面停留时长（ms）",   "nullable": true},
+            {"name": "dt",            "type": "STRING",    "comment": "数据日期分区",         "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        }
+      ]
+    },
+    {
+      "name": "dws",
+      "tables": [
+        {
+          "name": "dws_trade_user_order_1d",
+          "database": "dws",
+          "comment": "交易域用户粒度订单最近1日汇总表",
+          "columns": [
+            {"name": "user_id",                 "type": "STRING",        "comment": "用户ID",               "nullable": false},
+            {"name": "date_id",                 "type": "STRING",        "comment": "统计日期",             "nullable": false},
+            {"name": "order_count_1d",          "type": "BIGINT",        "comment": "最近1日下单次数",      "nullable": true},
+            {"name": "order_num_1d",            "type": "BIGINT",        "comment": "最近1日下单件数",      "nullable": true},
+            {"name": "order_original_amount_1d","type": "DECIMAL(16,2)", "comment": "最近1日下单原始金额",  "nullable": true},
+            {"name": "activity_reduce_amount_1d","type": "DECIMAL(16,2)","comment": "最近1日活动优惠金额",  "nullable": true},
+            {"name": "coupon_reduce_amount_1d", "type": "DECIMAL(16,2)", "comment": "最近1日优惠券优惠金额","nullable": true},
+            {"name": "order_total_amount_1d",   "type": "DECIMAL(16,2)", "comment": "最近1日下单最终金额",  "nullable": true},
+            {"name": "dt",                      "type": "STRING",        "comment": "数据日期分区",         "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "dws_traffic_session_page_view_1d",
+          "database": "dws",
+          "comment": "流量域会话粒度页面浏览最近1日汇总表",
+          "columns": [
+            {"name": "session_id",        "type": "STRING",  "comment": "会话ID",                "nullable": false},
+            {"name": "mid_id",            "type": "STRING",  "comment": "设备ID",                "nullable": false},
+            {"name": "brand",             "type": "STRING",  "comment": "设备品牌",              "nullable": true},
+            {"name": "model",             "type": "STRING",  "comment": "设备型号",              "nullable": true},
+            {"name": "operate_system",    "type": "STRING",  "comment": "操作系统",              "nullable": true},
+            {"name": "version_code",      "type": "STRING",  "comment": "App版本",               "nullable": true},
+            {"name": "channel",           "type": "STRING",  "comment": "渠道",                  "nullable": true},
+            {"name": "is_new",            "type": "STRING",  "comment": "是否新访客",            "nullable": true},
+            {"name": "date_id",           "type": "STRING",  "comment": "统计日期",              "nullable": false},
+            {"name": "session_page_count","type": "BIGINT",  "comment": "会话内页面浏览次数",    "nullable": true},
+            {"name": "during_time_1d",    "type": "BIGINT",  "comment": "累计停留时长（ms）",    "nullable": true},
+            {"name": "dt",                "type": "STRING",  "comment": "数据日期分区",          "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        }
+      ]
+    },
+    {
+      "name": "ads",
+      "tables": [
+        {
+          "name": "ads_gmv_1d",
+          "database": "ads",
+          "comment": "每日 GMV 汇总报表",
+          "columns": [
+            {"name": "dt",                    "type": "STRING",        "comment": "统计日期",             "nullable": false},
+            {"name": "gmv_order_count",       "type": "BIGINT",        "comment": "下单笔数",             "nullable": true},
+            {"name": "gmv_order_user_count",  "type": "BIGINT",        "comment": "下单用户数",           "nullable": true},
+            {"name": "gmv_original_amount",   "type": "DECIMAL(16,2)", "comment": "下单原始金额",         "nullable": true},
+            {"name": "gmv_total_amount",      "type": "DECIMAL(16,2)", "comment": "下单最终金额（GMV）",  "nullable": true}
+          ],
+          "partitionColumns": []
+        },
+        {
+          "name": "ads_user_change",
+          "database": "ads",
+          "comment": "用户变动统计（新增、流失）",
+          "columns": [
+            {"name": "dt",              "type": "STRING",  "comment": "统计日期",   "nullable": false},
+            {"name": "user_churn_count","type": "BIGINT",  "comment": "流失用户数", "nullable": true},
+            {"name": "new_user_count",  "type": "BIGINT",  "comment": "新增用户数", "nullable": true}
+          ],
+          "partitionColumns": []
+        },
+        {
+          "name": "ads_new_buyer_stats",
+          "database": "ads",
+          "comment": "新增付费用户统计报表",
+          "columns": [
+            {"name": "dt",                     "type": "STRING",  "comment": "统计日期",             "nullable": false},
+            {"name": "recent_days",            "type": "BIGINT",  "comment": "最近天数：1/7/30",     "nullable": false},
+            {"name": "new_order_user_count",   "type": "BIGINT",  "comment": "新增下单用户数",       "nullable": true},
+            {"name": "new_payment_user_count", "type": "BIGINT",  "comment": "新增支付用户数",       "nullable": true}
+          ],
+          "partitionColumns": []
+        }
+      ]
+    },
+    {
+      "name": "dim",
+      "tables": [
+        {
+          "name": "dim_user_zip",
+          "database": "dim",
+          "comment": "用户维度表（拉链表）",
+          "columns": [
+            {"name": "id",            "type": "STRING",  "comment": "用户ID",               "nullable": false},
+            {"name": "login_name",    "type": "STRING",  "comment": "登录名",               "nullable": true},
+            {"name": "nick_name",     "type": "STRING",  "comment": "昵称",                 "nullable": true},
+            {"name": "name",          "type": "STRING",  "comment": "姓名",                 "nullable": true},
+            {"name": "phone_num",     "type": "STRING",  "comment": "手机号",               "nullable": true},
+            {"name": "email",         "type": "STRING",  "comment": "邮箱",                 "nullable": true},
+            {"name": "user_level",    "type": "STRING",  "comment": "用户等级",             "nullable": true},
+            {"name": "birthday",      "type": "STRING",  "comment": "生日",                 "nullable": true},
+            {"name": "gender",        "type": "STRING",  "comment": "性别",                 "nullable": true},
+            {"name": "create_time",   "type": "STRING",  "comment": "注册时间",             "nullable": true},
+            {"name": "operate_time",  "type": "STRING",  "comment": "修改时间",             "nullable": true},
+            {"name": "start_date",    "type": "STRING",  "comment": "生效日期（拉链）",     "nullable": false},
+            {"name": "end_date",      "type": "STRING",  "comment": "失效日期（拉链）",     "nullable": false}
+          ],
+          "partitionColumns": ["start_date"]
+        },
+        {
+          "name": "dim_sku_full",
+          "database": "dim",
+          "comment": "商品SKU维度表（全量）",
+          "columns": [
+            {"name": "id",              "type": "STRING",        "comment": "SKU ID",           "nullable": false},
+            {"name": "price",           "type": "DECIMAL(12,2)", "comment": "商品价格",         "nullable": true},
+            {"name": "sku_name",        "type": "STRING",        "comment": "商品名称",         "nullable": true},
+            {"name": "sku_desc",        "type": "STRING",        "comment": "商品描述",         "nullable": true},
+            {"name": "weight",          "type": "DECIMAL(8,2)",  "comment": "重量",             "nullable": true},
+            {"name": "is_sale",         "type": "BOOLEAN",       "comment": "是否在售",         "nullable": true},
+            {"name": "spu_id",          "type": "STRING",        "comment": "SPU ID",           "nullable": true},
+            {"name": "spu_name",        "type": "STRING",        "comment": "SPU 名称",         "nullable": true},
+            {"name": "category3_id",    "type": "STRING",        "comment": "三级分类ID",       "nullable": true},
+            {"name": "category3_name",  "type": "STRING",        "comment": "三级分类名",       "nullable": true},
+            {"name": "category2_id",    "type": "STRING",        "comment": "二级分类ID",       "nullable": true},
+            {"name": "category2_name",  "type": "STRING",        "comment": "二级分类名",       "nullable": true},
+            {"name": "category1_id",    "type": "STRING",        "comment": "一级分类ID",       "nullable": true},
+            {"name": "category1_name",  "type": "STRING",        "comment": "一级分类名",       "nullable": true},
+            {"name": "tm_id",           "type": "STRING",        "comment": "品牌ID",           "nullable": true},
+            {"name": "tm_name",         "type": "STRING",        "comment": "品牌名称",         "nullable": true},
+            {"name": "dt",              "type": "STRING",        "comment": "数据日期",         "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        },
+        {
+          "name": "dim_province_full",
+          "database": "dim",
+          "comment": "省份维度表（全量）",
+          "columns": [
+            {"name": "id",              "type": "STRING",  "comment": "省份ID",         "nullable": false},
+            {"name": "province_name",   "type": "STRING",  "comment": "省份名称",       "nullable": true},
+            {"name": "area_code",       "type": "STRING",  "comment": "行政区划代码",   "nullable": true},
+            {"name": "iso_code",        "type": "STRING",  "comment": "ISO 3166-2 代码","nullable": true},
+            {"name": "iso_3166_2",      "type": "STRING",  "comment": "ISO 3166-2 全称","nullable": true},
+            {"name": "region_id",       "type": "STRING",  "comment": "地区ID",         "nullable": true},
+            {"name": "region_name",     "type": "STRING",  "comment": "地区名称",       "nullable": true},
+            {"name": "dt",              "type": "STRING",  "comment": "数据日期",       "nullable": false}
+          ],
+          "partitionColumns": ["dt"]
+        }
+      ]
+    }
+  ]
+}

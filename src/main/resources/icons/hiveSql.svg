@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Hive SQL icon: hexagon shape representing Apache Hive -->
+  <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#FDAE33" stroke="#E07800" stroke-width="0.8"/>
+  <!-- Letter H inside -->
+  <rect x="5" y="5" width="1.5" height="6" fill="white"/>
+  <rect x="5" y="7.25" width="4" height="1.5" fill="white"/>
+  <rect x="9.5" y="5" width="1.5" height="6" fill="white"/>
+</svg>

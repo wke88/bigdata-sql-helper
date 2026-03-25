@@ -1,0 +1,581 @@
+[
+  {
+    "name": "count",
+    "signature": "COUNT([DISTINCT] expr) / COUNT(*)",
+    "description": "Returns the count of rows, or the count of non-NULL values of the expression.",
+    "returnType": "LONG",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to count. Use * to count all rows.", "optional": false}
+    ],
+    "examples": [
+      "SELECT COUNT(*) FROM orders",
+      "SELECT COUNT(DISTINCT user_id) FROM events"
+    ],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "sum",
+    "signature": "SUM([DISTINCT] expr)",
+    "description": "Returns the sum of all values in the expression.",
+    "returnType": "DOUBLE / DECIMAL",
+    "parameters": [
+      {"name": "expr", "type": "NUMERIC", "description": "Numeric expression to sum.", "optional": false}
+    ],
+    "examples": ["SELECT SUM(amount) FROM orders"],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "avg",
+    "signature": "AVG([DISTINCT] expr)",
+    "description": "Returns the average value of a numeric expression.",
+    "returnType": "DOUBLE",
+    "parameters": [
+      {"name": "expr", "type": "NUMERIC", "description": "Numeric expression to average.", "optional": false}
+    ],
+    "examples": ["SELECT AVG(score) FROM students"],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "max",
+    "signature": "MAX(expr)",
+    "description": "Returns the maximum value of the expression.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to find maximum of.", "optional": false}
+    ],
+    "examples": ["SELECT MAX(price) FROM products"],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "min",
+    "signature": "MIN(expr)",
+    "description": "Returns the minimum value of the expression.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to find minimum of.", "optional": false}
+    ],
+    "examples": ["SELECT MIN(created_at) FROM orders"],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "collect_list",
+    "signature": "COLLECT_LIST(col)",
+    "description": "Collects and returns a list (with duplicates) of elements from the column.",
+    "returnType": "ARRAY",
+    "parameters": [
+      {"name": "col", "type": "ANY", "description": "Column to collect.", "optional": false}
+    ],
+    "examples": [
+      "SELECT user_id, COLLECT_LIST(item_id) AS items FROM orders GROUP BY user_id"
+    ],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "collect_set",
+    "signature": "COLLECT_SET(col)",
+    "description": "Collects and returns a set of unique elements from the column.",
+    "returnType": "ARRAY",
+    "parameters": [
+      {"name": "col", "type": "ANY", "description": "Column to collect unique values from.", "optional": false}
+    ],
+    "examples": [
+      "SELECT user_id, COLLECT_SET(category) AS categories FROM purchases GROUP BY user_id"
+    ],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "approx_count_distinct",
+    "signature": "APPROX_COUNT_DISTINCT(expr [, rsd])",
+    "description": "Returns an approximate number of distinct values using HyperLogLog++. Much faster than COUNT(DISTINCT) for large datasets.",
+    "returnType": "LONG",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to estimate distinct count for.", "optional": false},
+      {"name": "rsd", "type": "DOUBLE", "description": "Maximum relative standard deviation (default 0.05).", "optional": true}
+    ],
+    "examples": [
+      "SELECT APPROX_COUNT_DISTINCT(user_id, 0.01) AS approx_users FROM events"
+    ],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "percentile_approx",
+    "signature": "PERCENTILE_APPROX(col, percentage [, accuracy])",
+    "description": "Returns an approximate percentile value of a numeric column using the Greenwald-Khanna algorithm.",
+    "returnType": "DOUBLE",
+    "parameters": [
+      {"name": "col", "type": "NUMERIC", "description": "Numeric column.", "optional": false},
+      {"name": "percentage", "type": "DOUBLE / ARRAY<DOUBLE>", "description": "Percentile or array of percentiles (0.0 to 1.0).", "optional": false},
+      {"name": "accuracy", "type": "INT", "description": "Accuracy control (higher = more accurate, default 10000).", "optional": true}
+    ],
+    "examples": [
+      "SELECT PERCENTILE_APPROX(latency, array(0.5, 0.95, 0.99)) FROM requests"
+    ],
+    "category": "Aggregate",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "row_number",
+    "signature": "ROW_NUMBER() OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Assigns a unique sequential integer to each row within a partition.",
+    "returnType": "INT",
+    "parameters": [],
+    "examples": [
+      "SELECT user_id, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn FROM employees"
+    ],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "rank",
+    "signature": "RANK() OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns the rank of each row within its partition, with gaps for tied values.",
+    "returnType": "INT",
+    "parameters": [],
+    "examples": ["SELECT RANK() OVER (ORDER BY score DESC) AS rnk FROM scores"],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "dense_rank",
+    "signature": "DENSE_RANK() OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns the rank without gaps — tied rows share the same rank and the next rank is incremented by 1.",
+    "returnType": "INT",
+    "parameters": [],
+    "examples": ["SELECT DENSE_RANK() OVER (ORDER BY score DESC) AS dr FROM scores"],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "lag",
+    "signature": "LAG(expr [, offset [, default]]) OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Accesses data from a previous row. Default offset is 1.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to evaluate.", "optional": false},
+      {"name": "offset", "type": "INT", "description": "Number of rows to look back (default 1).", "optional": true},
+      {"name": "default", "type": "ANY", "description": "Default value if outside partition.", "optional": true}
+    ],
+    "examples": [
+      "SELECT dt, revenue, LAG(revenue) OVER (ORDER BY dt) AS prev FROM sales"
+    ],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "lead",
+    "signature": "LEAD(expr [, offset [, default]]) OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Accesses data from a following row. Default offset is 1.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to evaluate.", "optional": false},
+      {"name": "offset", "type": "INT", "description": "Number of rows to look ahead (default 1).", "optional": true},
+      {"name": "default", "type": "ANY", "description": "Default value if outside partition.", "optional": true}
+    ],
+    "examples": [
+      "SELECT dt, LEAD(revenue) OVER (ORDER BY dt) AS next_rev FROM sales"
+    ],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "first_value",
+    "signature": "FIRST_VALUE(expr [IGNORE NULLS]) OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns the first value within a window frame.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to evaluate.", "optional": false}
+    ],
+    "examples": [
+      "SELECT user_id, FIRST_VALUE(login_time) OVER (PARTITION BY user_id ORDER BY login_time) AS first_login FROM logins"
+    ],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "last_value",
+    "signature": "LAST_VALUE(expr [IGNORE NULLS]) OVER ([PARTITION BY col,...] ORDER BY col,...)",
+    "description": "Returns the last value within a window frame.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr", "type": "ANY", "description": "Expression to evaluate.", "optional": false}
+    ],
+    "examples": [
+      "SELECT user_id, LAST_VALUE(status) OVER (PARTITION BY user_id ORDER BY updated_at ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS last_status FROM user_history"
+    ],
+    "category": "Window",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "concat",
+    "signature": "CONCAT(str1, str2, ...)",
+    "description": "Returns the concatenation of the strings. Returns NULL if any argument is NULL.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "str1, str2, ...", "type": "STRING", "description": "Strings to concatenate.", "optional": false}
+    ],
+    "examples": ["SELECT CONCAT(first_name, ' ', last_name) FROM users"],
+    "category": "String",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "concat_ws",
+    "signature": "CONCAT_WS(sep, str1, str2, ...) / CONCAT_WS(sep, array<string>)",
+    "description": "Concatenates strings with a separator, skipping NULLs.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "sep", "type": "STRING", "description": "Separator.", "optional": false},
+      {"name": "str1, str2, ...", "type": "STRING", "description": "Strings to join.", "optional": false}
+    ],
+    "examples": ["SELECT CONCAT_WS('-', year, month, day) AS dt FROM parts"],
+    "category": "String",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "split",
+    "signature": "SPLIT(str, pattern [, limit])",
+    "description": "Splits str around matches of pattern (regex). Optional limit controls the number of splits.",
+    "returnType": "ARRAY<STRING>",
+    "parameters": [
+      {"name": "str", "type": "STRING", "description": "Input string.", "optional": false},
+      {"name": "pattern", "type": "STRING", "description": "Regex pattern to split on.", "optional": false},
+      {"name": "limit", "type": "INT", "description": "Max number of parts (Spark 3.4+).", "optional": true}
+    ],
+    "examples": ["SELECT SPLIT('1,2,3', ',') AS arr"],
+    "category": "String",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "regexp_replace",
+    "signature": "REGEXP_REPLACE(str, regexp, rep [, pos])",
+    "description": "Replaces all substrings in str matching regexp with rep.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "str", "type": "STRING", "description": "Input string.", "optional": false},
+      {"name": "regexp", "type": "STRING", "description": "Regular expression.", "optional": false},
+      {"name": "rep", "type": "STRING", "description": "Replacement string.", "optional": false},
+      {"name": "pos", "type": "INT", "description": "Start position (default 1).", "optional": true}
+    ],
+    "examples": ["SELECT REGEXP_REPLACE(phone, '[^0-9]', '') FROM contacts"],
+    "category": "String",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "regexp_extract",
+    "signature": "REGEXP_EXTRACT(str, regexp, idx)",
+    "description": "Extracts the group that regexp matched and corresponds to idx.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "str", "type": "STRING", "description": "Input string.", "optional": false},
+      {"name": "regexp", "type": "STRING", "description": "Regular expression with groups.", "optional": false},
+      {"name": "idx", "type": "INT", "description": "Group index to extract.", "optional": false}
+    ],
+    "examples": ["SELECT REGEXP_EXTRACT(url, '/user/(\\\\d+)', 1) AS uid FROM logs"],
+    "category": "String",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "regexp_extract_all",
+    "signature": "REGEXP_EXTRACT_ALL(str, regexp [, idx])",
+    "description": "Returns an array of all substrings matching the regexp group. Spark 3.1+.",
+    "returnType": "ARRAY<STRING>",
+    "parameters": [
+      {"name": "str", "type": "STRING", "description": "Input string.", "optional": false},
+      {"name": "regexp", "type": "STRING", "description": "Regular expression.", "optional": false},
+      {"name": "idx", "type": "INT", "description": "Group index (default 1).", "optional": true}
+    ],
+    "examples": ["SELECT REGEXP_EXTRACT_ALL(text, '\\\\d+') AS numbers FROM docs"],
+    "category": "String",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "transform",
+    "signature": "TRANSFORM(array, func)",
+    "description": "Applies a lambda function to each element of an array and returns a new array. Spark 2.4+.",
+    "returnType": "ARRAY",
+    "parameters": [
+      {"name": "array", "type": "ARRAY", "description": "Input array.", "optional": false},
+      {"name": "func", "type": "LAMBDA", "description": "Lambda expression, e.g., x -> x * 2.", "optional": false}
+    ],
+    "examples": [
+      "SELECT TRANSFORM(prices, p -> ROUND(p * 1.1, 2)) AS adjusted_prices FROM products"
+    ],
+    "category": "Higher-Order",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "filter",
+    "signature": "FILTER(array, func)",
+    "description": "Filters elements of an array using a lambda predicate. Spark 2.4+.",
+    "returnType": "ARRAY",
+    "parameters": [
+      {"name": "array", "type": "ARRAY", "description": "Input array.", "optional": false},
+      {"name": "func", "type": "LAMBDA", "description": "Lambda predicate, e.g., x -> x > 0.", "optional": false}
+    ],
+    "examples": [
+      "SELECT FILTER(scores, s -> s >= 60) AS passing_scores FROM students"
+    ],
+    "category": "Higher-Order",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "aggregate",
+    "signature": "AGGREGATE(array, start, merge [, finish])",
+    "description": "Applies a binary operator to reduce an array to a single value. Spark 2.4+.",
+    "returnType": "ANY",
+    "parameters": [
+      {"name": "array", "type": "ARRAY", "description": "Input array.", "optional": false},
+      {"name": "start", "type": "ANY", "description": "Initial value.", "optional": false},
+      {"name": "merge", "type": "LAMBDA", "description": "Merge function (acc, x) -> new_acc.", "optional": false},
+      {"name": "finish", "type": "LAMBDA", "description": "Optional finish function to transform result.", "optional": true}
+    ],
+    "examples": [
+      "SELECT AGGREGATE(quantities, 0, (acc, x) -> acc + x) AS total_qty FROM orders"
+    ],
+    "category": "Higher-Order",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "explode",
+    "signature": "EXPLODE(array_col) / EXPLODE(map_col)",
+    "description": "Generates a new row for each element in an array or each key-value pair in a map.",
+    "returnType": "TABLE",
+    "parameters": [
+      {"name": "array_col/map_col", "type": "ARRAY/MAP", "description": "Array or map to explode.", "optional": false}
+    ],
+    "examples": [
+      "SELECT id, explode(tags) AS tag FROM articles",
+      "SELECT id, k, v FROM data LATERAL VIEW EXPLODE(props) t AS k, v"
+    ],
+    "category": "Table Generating",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "posexplode",
+    "signature": "POSEXPLODE(array_col)",
+    "description": "Generates rows with position index for each element in the array.",
+    "returnType": "TABLE",
+    "parameters": [
+      {"name": "array_col", "type": "ARRAY", "description": "Array to explode.", "optional": false}
+    ],
+    "examples": ["SELECT posexplode(array(1,2,3)) AS (pos, val)"],
+    "category": "Table Generating",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "from_json",
+    "signature": "FROM_JSON(jsonStr, schema [, options])",
+    "description": "Parses a JSON string and returns a struct or array matching the given schema.",
+    "returnType": "STRUCT / ARRAY",
+    "parameters": [
+      {"name": "jsonStr", "type": "STRING", "description": "JSON string column.", "optional": false},
+      {"name": "schema", "type": "STRING / StructType", "description": "Schema (DDL string or schema_of_json result).", "optional": false},
+      {"name": "options", "type": "MAP<STRING,STRING>", "description": "Optional parsing options.", "optional": true}
+    ],
+    "examples": [
+      "SELECT from_json(payload, 'struct<user_id:BIGINT,name:STRING>').user_id FROM events"
+    ],
+    "category": "JSON",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "to_json",
+    "signature": "TO_JSON(expr [, options])",
+    "description": "Converts a struct, map, or array to a JSON string.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "expr", "type": "STRUCT/MAP/ARRAY", "description": "Expression to convert to JSON.", "optional": false},
+      {"name": "options", "type": "MAP<STRING,STRING>", "description": "Optional options.", "optional": true}
+    ],
+    "examples": [
+      "SELECT to_json(struct(id, name)) AS json_row FROM users"
+    ],
+    "category": "JSON",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "schema_of_json",
+    "signature": "SCHEMA_OF_JSON(json [, options])",
+    "description": "Returns the DDL schema string of a JSON string. Useful for from_json calls.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "json", "type": "STRING", "description": "Sample JSON string.", "optional": false}
+    ],
+    "examples": [
+      "SELECT schema_of_json('{\"id\":1,\"name\":\"Alice\"}') AS schema"
+    ],
+    "category": "JSON",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "date_format",
+    "signature": "DATE_FORMAT(date, fmt)",
+    "description": "Converts a date/timestamp to a string using the given Java SimpleDateFormat pattern.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "date", "type": "DATE/TIMESTAMP/STRING", "description": "Date expression.", "optional": false},
+      {"name": "fmt", "type": "STRING", "description": "Format pattern.", "optional": false}
+    ],
+    "examples": ["SELECT DATE_FORMAT(created_at, 'yyyy-MM-dd') FROM orders"],
+    "category": "DateTime",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "datediff",
+    "signature": "DATEDIFF(endDate, startDate)",
+    "description": "Returns the number of days from startDate to endDate.",
+    "returnType": "INT",
+    "parameters": [
+      {"name": "endDate", "type": "DATE/STRING", "description": "End date.", "optional": false},
+      {"name": "startDate", "type": "DATE/STRING", "description": "Start date.", "optional": false}
+    ],
+    "examples": ["SELECT DATEDIFF('2024-12-31', '2024-01-01') AS days"],
+    "category": "DateTime",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "date_add",
+    "signature": "DATE_ADD(startDate, days)",
+    "description": "Returns the date that is days after startDate.",
+    "returnType": "DATE",
+    "parameters": [
+      {"name": "startDate", "type": "DATE/STRING", "description": "Start date.", "optional": false},
+      {"name": "days", "type": "INT", "description": "Number of days to add.", "optional": false}
+    ],
+    "examples": ["SELECT DATE_ADD(order_date, 7) AS ship_deadline FROM orders"],
+    "category": "DateTime",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "date_trunc",
+    "signature": "DATE_TRUNC(fmt, ts)",
+    "description": "Truncates a timestamp to the precision specified by fmt ('year','month','week','day','hour','minute','second').",
+    "returnType": "TIMESTAMP",
+    "parameters": [
+      {"name": "fmt", "type": "STRING", "description": "Truncation level: 'year','month','week','day','hour','minute','second'.", "optional": false},
+      {"name": "ts", "type": "TIMESTAMP/STRING", "description": "Timestamp to truncate.", "optional": false}
+    ],
+    "examples": [
+      "SELECT DATE_TRUNC('month', event_time) AS month_start FROM events"
+    ],
+    "category": "DateTime",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "trunc",
+    "signature": "TRUNC(date, fmt)",
+    "description": "Returns date truncated to the unit specified by fmt ('year','yyyy','yy','month','mon','mm','week').",
+    "returnType": "DATE",
+    "parameters": [
+      {"name": "date", "type": "DATE/STRING", "description": "Date to truncate.", "optional": false},
+      {"name": "fmt", "type": "STRING", "description": "Truncation unit.", "optional": false}
+    ],
+    "examples": ["SELECT TRUNC(order_date, 'MM') AS month_start FROM orders"],
+    "category": "DateTime",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "to_timestamp",
+    "signature": "TO_TIMESTAMP(expr [, fmt])",
+    "description": "Converts a string to a timestamp. Optionally accepts a format pattern.",
+    "returnType": "TIMESTAMP",
+    "parameters": [
+      {"name": "expr", "type": "STRING/BIGINT", "description": "String or epoch seconds to convert.", "optional": false},
+      {"name": "fmt", "type": "STRING", "description": "Date format pattern.", "optional": true}
+    ],
+    "examples": [
+      "SELECT TO_TIMESTAMP('2024-01-01 10:30:00') AS ts",
+      "SELECT TO_TIMESTAMP(ts_str, 'yyyyMMddHHmmss') FROM events"
+    ],
+    "category": "DateTime",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "window",
+    "signature": "WINDOW(timeColumn, windowDuration [, slideDuration [, startTime]])",
+    "description": "Generates time-based window for streaming/batch aggregation. Returns struct with 'start' and 'end' fields.",
+    "returnType": "STRUCT<start:TIMESTAMP, end:TIMESTAMP>",
+    "parameters": [
+      {"name": "timeColumn", "type": "TIMESTAMP", "description": "Timestamp column.", "optional": false},
+      {"name": "windowDuration", "type": "STRING", "description": "Window size, e.g., '10 minutes'.", "optional": false},
+      {"name": "slideDuration", "type": "STRING", "description": "Slide interval for sliding window.", "optional": true},
+      {"name": "startTime", "type": "STRING", "description": "Offset from the Unix epoch, e.g., '5 minutes'.", "optional": true}
+    ],
+    "examples": [
+      "SELECT window(event_time, '10 minutes').start AS w_start, COUNT(*) FROM events GROUP BY window(event_time, '10 minutes')"
+    ],
+    "category": "Streaming",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "coalesce",
+    "signature": "COALESCE(value1, value2, ...)",
+    "description": "Returns the first non-NULL value.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "value1, value2, ...", "type": "ANY", "description": "Values to evaluate.", "optional": false}
+    ],
+    "examples": ["SELECT COALESCE(ship_date, order_date) FROM orders"],
+    "category": "Conditional",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "nvl",
+    "signature": "NVL(value, default_value)",
+    "description": "Returns value if not NULL, otherwise returns default_value. Alias for COALESCE with two arguments.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "value", "type": "ANY", "description": "Value to check.", "optional": false},
+      {"name": "default_value", "type": "ANY", "description": "Fallback value.", "optional": false}
+    ],
+    "examples": ["SELECT NVL(discount, 0) FROM products"],
+    "category": "Conditional",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "ifnull",
+    "signature": "IFNULL(expr1, expr2)",
+    "description": "Returns expr2 if expr1 is NULL, otherwise returns expr1.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr1", "type": "ANY", "description": "Value to test.", "optional": false},
+      {"name": "expr2", "type": "ANY", "description": "Value if NULL.", "optional": false}
+    ],
+    "examples": ["SELECT IFNULL(address, 'Unknown') FROM users"],
+    "category": "Conditional",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "nullif",
+    "signature": "NULLIF(expr1, expr2)",
+    "description": "Returns NULL if expr1 equals expr2, otherwise returns expr1.",
+    "returnType": "SAME AS INPUT",
+    "parameters": [
+      {"name": "expr1", "type": "ANY", "description": "First expression.", "optional": false},
+      {"name": "expr2", "type": "ANY", "description": "Value to compare.", "optional": false}
+    ],
+    "examples": ["SELECT NULLIF(revenue, 0) AS safe_revenue FROM sales"],
+    "category": "Conditional",
+    "dialects": ["SparkSQL"]
+  },
+  {
+    "name": "get_json_object",
+    "signature": "GET_JSON_OBJECT(json_string, path)",
+    "description": "Extracts a JSON object using JSONPath expression.",
+    "returnType": "STRING",
+    "parameters": [
+      {"name": "json_string", "type": "STRING", "description": "JSON string.", "optional": false},
+      {"name": "path", "type": "STRING", "description": "JSONPath (e.g., '$.key').", "optional": false}
+    ],
+    "examples": ["SELECT GET_JSON_OBJECT(data, '$.user.id') AS uid FROM events"],
+    "category": "JSON",
+    "dialects": ["SparkSQL"]
+  }
+]

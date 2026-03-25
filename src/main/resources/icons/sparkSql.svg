@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Spark SQL icon: flame/spark shape representing Apache Spark -->
+  <rect x="1" y="1" width="14" height="14" rx="3" fill="#E25A1C"/>
+  <!-- Stylized S letter for Spark -->
+  <path d="M 10.5 4.5 C 10.5 4.5 7 4 6 5.5 C 5 7 7.5 7.5 8.5 8 C 10 8.7 10.8 9.5 10 11 C 9.2 12.5 5.5 12 5.5 12"
+        stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+</svg>
